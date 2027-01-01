@@ -68,7 +68,13 @@ Cloudflare **Workers & Pages → Create application → Import a repository / Co
 | Deploy command | `npm run deploy` |
 | Build environment | `NODE_VERSION=22.23.5`；`D1_DATABASE_ID=你刚创建的数据库ID` |
 
-`D1_DATABASE_ID` 是资源标识，不是 API 密钥。部署命令先把此 ID 写入 `wrangler.jsonc`，再执行 `wrangler deploy`；也可以直接把仓库配置中全零 `database_id` 改成真实 ID。Cloudflare Git 集成所需构建授权由你在控制台提供，不要把 API 密钥提交仓库。
+`D1_DATABASE_ID` 是资源标识，不是 API 密钥。**这项必须放在 Settings → Build → Build variables and secrets（构建变量）**；Worker 运行时的 Variables and Secrets 或已经正确添加的 `DB` 绑定，不会自动注入到构建进程。GitHub Actions 的 Repository Secrets 也不会自动同步到 Cloudflare Builds。
+
+**Deploy command 必须是 `npm run deploy`，不要保留默认 `npx wrangler deploy` 或 `npx wrangler versions upload`。**配置脚本先在 Wrangler 启动之前把真实 ID 写入仓库配置，再上传。`npm run build` 也会在构建变量存在时提前应用 ID；Wrangler 的上传前检查会阻止残留全零 ID，不会拿错误占位去发布。若不想设置构建变量，也可以把 `wrangler.jsonc` 的 `database_id` 直接改为真实 ID。
+
+如果日志仍显示 `DB references database '00000000-0000-0000-0000-000000000000'`，含义是**此次上传没有用到你的真实 D1 配置**，不是要求删除或重新创建数据库。检查当前构建是否来自最新 `main`，以及部署命令和变量所处的位置后，重新构建最新提交。
+
+Cloudflare Git 集成所需构建授权由你在控制台提供，不要把 API 密钥提交仓库。
 
 配置会建立 D1 绑定 **`DB`** 和静态资源绑定 **`ASSETS`**。`src/index.ts` 是 Worker 入口，`public` 是静态资源目录；**Workers 不填写 Pages 的 output directory 或 preset。**`/`、`/api/*` 和 `/2027*.html` 先走 Worker，其他静态文件直接由 Static Assets 返回。首页显式从 `ASSETS` 读取 `/index.html`，并返回 `text/html; charset=utf-8`；编号页仍保留精确的 `.html` 地址。无需 KV/R2，也无需外部服务。
 

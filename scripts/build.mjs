@@ -2,6 +2,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 
+execFileSync(process.execPath, ['scripts/configure.mjs', '--if-set'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['--opt', '--sparkplug', 'scripts/typecheck.mjs'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['--opt', '--sparkplug', 'scripts/build-client.mjs'], { stdio: 'inherit' });
 

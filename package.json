@@ -14,7 +14,7 @@
     "dev": "node --opt --sparkplug scripts/prepare-worker.mjs && node --opt --sparkplug --import ./scripts/register-ts.mjs --disable-warning=ExperimentalWarning scripts/dev.mjs",
     "dev:workers": "wrangler dev",
     "deploy": "node scripts/configure.mjs && wrangler deploy",
-    "deploy:check": "wrangler deploy --dry-run --outdir /tmp/xingyu-workers-bundle",
+    "deploy:check": "XINGYU_DRY_RUN=1 wrangler deploy --dry-run --outdir /tmp/xingyu-workers-bundle",
     "db:migrate": "node scripts/configure.mjs && wrangler d1 migrations apply xingyu-icp-db --remote",
     "db:migrate:local": "wrangler d1 migrations apply xingyu-icp-db --local"
   },
